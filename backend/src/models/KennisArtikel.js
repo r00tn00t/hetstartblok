@@ -1,8 +1,9 @@
 const mongoose = require('mongoose');
 
 const CATEGORIEEN = [
-  'Down-syndroom', 'Autisme', 'Motorische beperking', 'Visuele beperking',
-  'Auditieve beperking', 'Verstandelijke beperking', 'ADHD', 'Overig',
+  'Envoz aanpak', 'Down-syndroom', 'Autisme / ASS', 'ADHD',
+  'Motorische beperking', 'Visuele beperking', 'Auditieve beperking',
+  'Verstandelijke beperking', 'Overig',
 ];
 
 const kennisArtikelSchema = new mongoose.Schema(
