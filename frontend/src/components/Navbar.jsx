@@ -31,6 +31,7 @@ function Navbar() {
             {magBadindeling(user.rol) && <Link to="/badindeling">Badindeling</Link>}
             {magAanmaken(user.rol) && <Link to="/leerlingen/nieuw">Nieuwe leerling</Link>}
             {magGebruikers(user.rol) && <Link to="/gebruikers">Gebruikersbeheer</Link>}
+            {magGebruikers(user.rol) && <Link to="/snelstart">SnelStart</Link>}
           </div>
         )}
       </nav>

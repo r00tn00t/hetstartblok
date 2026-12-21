@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 
 const app = express();
 
@@ -29,6 +29,7 @@ app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/import', require('./routes/importRoutes'));
 app.use('/api/badindeling', require('./routes/badindelingRoutes'));
 app.use('/api/auditlog', require('./routes/auditRoutes'));
+app.use('/api/snelstart', require('./routes/snelstartRoutes'));
 
 app.use((req, res) => res.status(404).json({ message: 'Route niet gevonden' }));
 app.use((err, req, res, next) => {
