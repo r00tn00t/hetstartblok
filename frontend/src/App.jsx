@@ -13,7 +13,6 @@ import Import from './pages/Import';
 import BadindelingLijst from './pages/BadindelingLijst';
 import BadindelingDetail from './pages/BadindelingDetail';
 import BadindelingForm from './pages/BadindelingForm';
-import SnelStart from './pages/SnelStart';
 
 function App() {
   return (
@@ -44,9 +43,6 @@ function App() {
 
           {/* Gebruikersbeheer */}
           <Route path="/gebruikers" element={<ProtectedRoute rollen={['directie']}><GebruikersBeheer /></ProtectedRoute>} />
-
-          {/* SnelStart */}
-          <Route path="/snelstart" element={<ProtectedRoute rollen={['directie']}><SnelStart /></ProtectedRoute>} />
         </Routes>
       </main>
     </div>
