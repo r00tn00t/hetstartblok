@@ -7,23 +7,51 @@ import { magBewerken, magVerwijderen, magZwemkaart } from '../utils/rollen';
 const fmt = (d) => d ? new Date(d).toLocaleDateString('nl-NL') : '-';
 const fmtDatum = (d) => d ? new Date(d).toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
-function AanwezigheidSectie({ studentId }) {
+function AanwezigheidSectie({ studentId, locatie, kanRegistreren }) {
+  const vandaag = new Date().toISOString().slice(0, 10);
   const [records, setRecords] = useState([]);
   const [laden, setLaden] = useState(true);
   const [toonAlle, setToonAlle] = useState(false);
+  const [toonForm, setToonForm] = useState(false);
+  const [form, setForm] = useState({ datum: vandaag, aanwezig: 'true', notitie: '' });
+  const [opslaan, setOpslaan] = useState(false);
+  const [melding, setMelding] = useState('');
 
-  useEffect(() => {
+  const haalRecords = () => {
+    setLaden(true);
     apiClient.get('/leerling-aanwezigheid', { params: { leerlingId: studentId, limit: 50 } })
       .then(({ data }) => setRecords(data))
       .catch(() => {})
       .finally(() => setLaden(false));
-  }, [studentId]);
+  };
+
+  useEffect(() => { haalRecords(); }, [studentId]); // eslint-disable-line
+
+  const registreer = async (e) => {
+    e.preventDefault();
+    setOpslaan(true); setMelding('');
+    try {
+      await apiClient.post('/leerling-aanwezigheid', {
+        leerlingId: studentId,
+        sessiedatum: form.datum,
+        locatie: locatie || 'Onbekend',
+        aanwezig: form.aanwezig === 'true',
+        notitie: form.notitie,
+      });
+      setMelding('Opgeslagen ✓');
+      setToonForm(false);
+      haalRecords();
+    } catch (err) {
+      setMelding(err.response?.data?.message || 'Fout bij opslaan');
+    } finally { setOpslaan(false); }
+  };
 
   if (laden) return <p className="tekst-klein" style={{ color: 'var(--tekst-zacht)' }}>Laden…</p>;
-  if (records.length === 0) return <p className="tekst-klein" style={{ color: 'var(--tekst-zacht)' }}>Nog geen aanwezigheidsregistraties.</p>;
 
-  const aanwezig = records.filter(r => r.aanwezig).length;
-  const pct = Math.round((aanwezig / records.length) * 100);
+  const heeftRecords = records.length > 0;
+
+  const aanwezig = heeftRecords ? records.filter(r => r.aanwezig).length : 0;
+  const pct = heeftRecords ? Math.round((aanwezig / records.length) * 100) : 0;
   const laatste = records.find(r => r.aanwezig);
   const dagenGeleden = laatste
     ? Math.floor((Date.now() - new Date(laatste.sessiedatum)) / 86400000)
@@ -39,6 +67,49 @@ function AanwezigheidSectie({ studentId }) {
 
   return (
     <>
+      {/* Registratieknop + formulier */}
+      {kanRegistreren && (
+        <div style={{ marginBottom: '1.25rem' }}>
+          <button
+            className="knop knop-primair knop-klein"
+            onClick={() => { setToonForm(t => !t); setMelding(''); }}
+          >
+            {toonForm ? '✕ Annuleren' : '+ Registreer sessie'}
+          </button>
+          {melding && (
+            <span style={{ marginLeft: 12, fontSize: 13, color: melding.startsWith('Fout') ? 'var(--gevaar)' : '#10b981', fontWeight: 600 }}>
+              {melding}
+            </span>
+          )}
+          {toonForm && (
+            <form onSubmit={registreer} style={{ marginTop: '0.75rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end', padding: '12px 14px', background: 'var(--bg)', borderRadius: 8, border: '1px solid var(--border)' }}>
+              <div>
+                <label className="invoer-label">Datum</label>
+                <input className="invoer" type="date" value={form.datum} max={vandaag} onChange={e => setForm(f => ({ ...f, datum: e.target.value }))} style={{ width: 150 }} />
+              </div>
+              <div>
+                <label className="invoer-label">Aanwezigheid</label>
+                <select className="invoer" value={form.aanwezig} onChange={e => setForm(f => ({ ...f, aanwezig: e.target.value }))} style={{ width: 130 }}>
+                  <option value="true">Aanwezig</option>
+                  <option value="false">Afwezig</option>
+                </select>
+              </div>
+              <div style={{ flex: '1 1 160px' }}>
+                <label className="invoer-label">Notitie (optioneel)</label>
+                <input className="invoer" style={{ width: '100%' }} placeholder="Bijv. te laat, ziek…" value={form.notitie} onChange={e => setForm(f => ({ ...f, notitie: e.target.value }))} maxLength={200} />
+              </div>
+              <button className="knop knop-primair knop-klein" type="submit" disabled={opslaan}>
+                {opslaan ? 'Bezig…' : 'Opslaan'}
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+
+      {!heeftRecords ? (
+        <p className="tekst-klein" style={{ color: 'var(--tekst-zacht)' }}>Nog geen aanwezigheidsregistraties.</p>
+      ) : (
+        <>
       {/* Stat-rij */}
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
         {[
@@ -83,6 +154,8 @@ function AanwezigheidSectie({ studentId }) {
         <button className="knop knop-secondair knop-klein" style={{ marginTop: '0.75rem' }} onClick={() => setToonAlle(t => !t)}>
           {toonAlle ? 'Minder tonen' : `Alle ${records.length} sessies tonen`}
         </button>
+      )}
+        </>
       )}
     </>
   );
@@ -252,7 +325,11 @@ function StudentDetail() {
 
       <section className="profiel-sectie">
         <h2>Aanwezigheid</h2>
-        <AanwezigheidSectie studentId={id} />
+        <AanwezigheidSectie
+          studentId={id}
+          locatie={student.locatie}
+          kanRegistreren={['vrijwilliger', 'coordinator', 'directie'].includes(user?.rol)}
+        />
       </section>
 
       <section className="profiel-sectie">
