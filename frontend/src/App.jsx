@@ -15,6 +15,7 @@ import BadindelingDetail from './pages/BadindelingDetail';
 import BadindelingForm from './pages/BadindelingForm';
 import AuditLog from './pages/AuditLog';
 import Aanwezigheid from './pages/Aanwezigheid';
+import AanwezigheidDashboard from './pages/AanwezigheidDashboard';
 import Ideeen from './pages/Ideeen';
 
 function App() {
@@ -52,6 +53,7 @@ function App() {
 
           {/* Aanwezigheid */}
           <Route path="/aanwezigheid" element={<ProtectedRoute rollen={['vrijwilliger', 'coordinator', 'directie']}><Aanwezigheid /></ProtectedRoute>} />
+          <Route path="/aanwezigheid/dashboard" element={<ProtectedRoute rollen={['coordinator', 'directie']}><AanwezigheidDashboard /></ProtectedRoute>} />
 
           {/* Ideeënbus */}
           <Route path="/ideeen" element={<ProtectedRoute><Ideeen /></ProtectedRoute>} />

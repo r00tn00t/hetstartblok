@@ -70,6 +70,28 @@ exports.getDashboard = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+// GET /api/leerling-aanwezigheid/sessies — recente sessies per locatie
+exports.getSessies = async (req, res, next) => {
+  try {
+    const { locatie } = req.query;
+    const filter = {};
+    if (locatie) filter.locatie = locatie;
+    else if (req.user.rol === 'coordinator') filter.locatie = req.user.locatie;
+
+    const groepen = await LeerlingAanwezigheid.aggregate([
+      { $match: filter },
+      { $group: {
+        _id: { datum: { $dateToString: { format: '%Y-%m-%d', date: '$sessiedatum' } }, locatie: '$locatie' },
+        totaal: { $sum: 1 },
+        aanwezig: { $sum: { $cond: ['$aanwezig', 1, 0] } },
+      }},
+      { $sort: { '_id.datum': -1 } },
+      { $limit: 10 },
+    ]);
+    res.json(groepen);
+  } catch (err) { next(err); }
+};
+
 // POST /api/leerling-aanwezigheid — markeer aanwezigheid
 exports.registreer = async (req, res, next) => {
   try {
