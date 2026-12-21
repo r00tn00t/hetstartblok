@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 
 function Login() {
@@ -9,6 +9,7 @@ function Login() {
   const [bezig, setBezig] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault(); setFout(''); setBezig(true);
@@ -19,7 +20,9 @@ function Login() {
 
   return (
     <div className="formulier-pagina">
+      <div className="formulier-logo"><Link to="/">Het Startblok</Link></div>
       <h1>Inloggen</h1>
+      {state?.melding && <p className="melding melding-ok">{state.melding}</p>}
       {fout && <p className="melding melding-fout">{fout}</p>}
       <form onSubmit={handleSubmit} className="formulier">
         <label htmlFor="email">E-mailadres</label>
@@ -28,6 +31,7 @@ function Login() {
         <input id="wachtwoord" type="password" value={wachtwoord} onChange={e => setWachtwoord(e.target.value)} required />
         <button type="submit" className="btn btn-primair" disabled={bezig}>{bezig ? 'Bezig...' : 'Inloggen'}</button>
       </form>
+      <p style={{ marginTop: 16 }}><Link to="/wachtwoord-vergeten">Wachtwoord vergeten?</Link></p>
       <p>Nog geen account? <Link to="/registreren">Registreer hier</Link></p>
     </div>
   );

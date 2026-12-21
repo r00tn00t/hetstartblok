@@ -7,6 +7,12 @@ import StudentList from './pages/StudentList';
 import StudentDetail from './pages/StudentDetail';
 import StudentForm from './pages/StudentForm';
 import GebruikersBeheer from './pages/GebruikersBeheer';
+import WachtwoordVergeten from './pages/WachtwoordVergeten';
+import WachtwoordResetten from './pages/WachtwoordResetten';
+import Import from './pages/Import';
+import BadindelingLijst from './pages/BadindelingLijst';
+import BadindelingDetail from './pages/BadindelingDetail';
+import BadindelingForm from './pages/BadindelingForm';
 
 function App() {
   return (
@@ -14,12 +20,28 @@ function App() {
       <Navbar />
       <main className="main-inhoud">
         <Routes>
+          {/* Publiek */}
           <Route path="/login" element={<Login />} />
           <Route path="/registreren" element={<Register />} />
+          <Route path="/wachtwoord-vergeten" element={<WachtwoordVergeten />} />
+          <Route path="/wachtwoord-resetten/:token" element={<WachtwoordResetten />} />
+
+          {/* Leerlingen */}
           <Route path="/" element={<ProtectedRoute><StudentList /></ProtectedRoute>} />
           <Route path="/leerlingen/nieuw" element={<ProtectedRoute rollen={['coordinator', 'directie']}><StudentForm /></ProtectedRoute>} />
           <Route path="/leerlingen/:id" element={<ProtectedRoute><StudentDetail /></ProtectedRoute>} />
           <Route path="/leerlingen/:id/bewerken" element={<ProtectedRoute rollen={['vrijwilliger', 'coordinator', 'directie']}><StudentForm /></ProtectedRoute>} />
+
+          {/* Import */}
+          <Route path="/import" element={<ProtectedRoute rollen={['coordinator', 'directie']}><Import /></ProtectedRoute>} />
+
+          {/* Badindeling */}
+          <Route path="/badindeling" element={<ProtectedRoute rollen={['coordinator', 'directie']}><BadindelingLijst /></ProtectedRoute>} />
+          <Route path="/badindeling/nieuw" element={<ProtectedRoute rollen={['coordinator', 'directie']}><BadindelingForm /></ProtectedRoute>} />
+          <Route path="/badindeling/:id" element={<ProtectedRoute rollen={['coordinator', 'directie']}><BadindelingDetail /></ProtectedRoute>} />
+          <Route path="/badindeling/:id/bewerken" element={<ProtectedRoute rollen={['coordinator', 'directie']}><BadindelingForm /></ProtectedRoute>} />
+
+          {/* Gebruikersbeheer */}
           <Route path="/gebruikers" element={<ProtectedRoute rollen={['directie']}><GebruikersBeheer /></ProtectedRoute>} />
         </Routes>
       </main>

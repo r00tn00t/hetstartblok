@@ -20,3 +20,4 @@ export const magBewerken  = (rol) => ['vrijwilliger', 'coordinator', 'directie']
 export const magVerwijderen = (rol) => ['coordinator', 'directie'].includes(rol);
 export const magZwemkaart = (rol) => ['vrijwilliger', 'coordinator', 'directie'].includes(rol);
 export const magGebruikers = (rol) => rol === 'directie';
+export const magBadindeling = (rol) => ['coordinator', 'directie'].includes(rol);

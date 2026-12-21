@@ -115,6 +115,7 @@ h2 { margin: 0 0 14px; font-size: 1.1rem; color: var(--primair); font-weight: 70
 .formulier-sectie { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 4px; }
 .formulier-sectie h2 { margin-top: 16px; font-size: 1rem; }
 
+.formulier-label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 4px; color: var(--text-licht); letter-spacing: .02em; text-transform: uppercase; }
 .zoekveld { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; font: inherit; margin-bottom: 20px; background: var(--bg-kaart); color: var(--text); }
 .zoekveld:focus { outline: 2px solid var(--primair); border-color: var(--primair); }
 

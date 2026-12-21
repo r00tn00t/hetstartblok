@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 
 const LOCATIES = ['Pijnacker', 'Rotterdam', 'Zoetermeer', 'Delft', 'Naaldwijk', 'Poortugaal', 'Schiedam', 'Vlaardingen'];
 
@@ -13,12 +14,12 @@ const userSchema = new mongoose.Schema(
       enum: ['ouder', 'vrijwilliger', 'coordinator', 'directie'],
       default: 'vrijwilliger',
     },
-    // coordinator: de locatie die zij beheren
     locatie: { type: String, enum: [...LOCATIES, ''], default: '' },
-    // vrijwilliger: leerlingen die aan hen zijn toegewezen
     toegewezenLeerlingen: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Student' }],
-    // ouder: het kind dat aan hen is gekoppeld
     kind: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', default: null },
+    // Wachtwoord reset
+    resetToken: { type: String, select: false },
+    resetTokenVerloopt: { type: Date, select: false },
   },
   { timestamps: true }
 );
@@ -33,9 +34,18 @@ userSchema.methods.vergelijkWachtwoord = function (kandidaat) {
   return bcrypt.compare(kandidaat, this.wachtwoord);
 };
 
+userSchema.methods.maakResetToken = function () {
+  const token = crypto.randomBytes(32).toString('hex');
+  this.resetToken = crypto.createHash('sha256').update(token).digest('hex');
+  this.resetTokenVerloopt = new Date(Date.now() + 60 * 60 * 1000); // 1 uur
+  return token; // stuur de ongehashte versie naar de gebruiker
+};
+
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.wachtwoord;
+  delete obj.resetToken;
+  delete obj.resetTokenVerloopt;
   delete obj.__v;
   return obj;
 };

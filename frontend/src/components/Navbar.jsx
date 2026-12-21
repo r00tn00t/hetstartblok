@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import { ROL_LABEL, magAanmaken, magGebruikers } from '../utils/rollen';
+import { ROL_LABEL, magAanmaken, magGebruikers, magBadindeling } from '../utils/rollen';
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -28,6 +28,7 @@ function Navbar() {
         {user && (
           <div className="navbar-links">
             <Link to="/">Leerlingen</Link>
+            {magBadindeling(user.rol) && <Link to="/badindeling">Badindeling</Link>}
             {magAanmaken(user.rol) && <Link to="/leerlingen/nieuw">Nieuwe leerling</Link>}
             {magGebruikers(user.rol) && <Link to="/gebruikers">Gebruikersbeheer</Link>}
           </div>
