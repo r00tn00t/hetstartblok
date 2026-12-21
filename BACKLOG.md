@@ -1,6 +1,6 @@
 # Backlog — Het Startblok Platform
 
-## In behandeling / gepland
+## Ideeën (ingediend, nog niet gebouwd)
 
 ### SnelStart 12 koppeling
 - OAuth 2.0 B2B-API integratie

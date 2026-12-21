@@ -17,6 +17,10 @@ import AuditLog from './pages/AuditLog';
 import Aanwezigheid from './pages/Aanwezigheid';
 import AanwezigheidDashboard from './pages/AanwezigheidDashboard';
 import Ideeen from './pages/Ideeen';
+import Agenda from './pages/Agenda';
+import Rooster from './pages/Rooster';
+import Berichten from './pages/Berichten';
+import Kennispagina from './pages/Kennispagina';
 
 function App() {
   return (
@@ -57,6 +61,18 @@ function App() {
 
           {/* Ideeënbus */}
           <Route path="/ideeen" element={<ProtectedRoute><Ideeen /></ProtectedRoute>} />
+
+          {/* Agenda */}
+          <Route path="/agenda" element={<ProtectedRoute><Agenda /></ProtectedRoute>} />
+
+          {/* Rooster */}
+          <Route path="/rooster" element={<ProtectedRoute rollen={['vrijwilliger', 'coordinator', 'directie']}><Rooster /></ProtectedRoute>} />
+
+          {/* Berichten */}
+          <Route path="/berichten" element={<ProtectedRoute><Berichten /></ProtectedRoute>} />
+
+          {/* Kennispagina */}
+          <Route path="/kennis" element={<ProtectedRoute><Kennispagina /></ProtectedRoute>} />
         </Routes>
       </main>
     </div>

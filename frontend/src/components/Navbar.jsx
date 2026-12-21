@@ -31,6 +31,10 @@ function Navbar() {
             {magBadindeling(user.rol) && <Link to="/badindeling">Badindeling</Link>}
             {user.rol !== 'ouder' && <Link to="/aanwezigheid">Aanwezigheid</Link>}
             {magBadindeling(user.rol) && <Link to="/aanwezigheid/dashboard">Dashboard</Link>}
+            {user.rol !== 'ouder' && <Link to="/rooster">Rooster</Link>}
+            <Link to="/agenda">Agenda</Link>
+            <Link to="/berichten">Berichten</Link>
+            <Link to="/kennis">Kennispagina</Link>
             {magAanmaken(user.rol) && <Link to="/leerlingen/nieuw">Nieuwe leerling</Link>}
             <Link to="/ideeen">Ideeënbus</Link>
             {magGebruikers(user.rol) && <Link to="/gebruikers">Gebruikersbeheer</Link>}
