@@ -5,6 +5,88 @@ import { useAuth } from '../context/useAuth';
 import { magBewerken, magVerwijderen, magZwemkaart } from '../utils/rollen';
 
 const fmt = (d) => d ? new Date(d).toLocaleDateString('nl-NL') : '-';
+const fmtDatum = (d) => d ? new Date(d).toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+
+function AanwezigheidSectie({ studentId }) {
+  const [records, setRecords] = useState([]);
+  const [laden, setLaden] = useState(true);
+  const [toonAlle, setToonAlle] = useState(false);
+
+  useEffect(() => {
+    apiClient.get('/leerling-aanwezigheid', { params: { leerlingId: studentId, limit: 50 } })
+      .then(({ data }) => setRecords(data))
+      .catch(() => {})
+      .finally(() => setLaden(false));
+  }, [studentId]);
+
+  if (laden) return <p className="tekst-klein" style={{ color: 'var(--tekst-zacht)' }}>Laden…</p>;
+  if (records.length === 0) return <p className="tekst-klein" style={{ color: 'var(--tekst-zacht)' }}>Nog geen aanwezigheidsregistraties.</p>;
+
+  const aanwezig = records.filter(r => r.aanwezig).length;
+  const pct = Math.round((aanwezig / records.length) * 100);
+  const laatste = records.find(r => r.aanwezig);
+  const dagenGeleden = laatste
+    ? Math.floor((Date.now() - new Date(laatste.sessiedatum)) / 86400000)
+    : null;
+
+  const pctKleur = pct >= 75 ? '#10b981' : pct >= 50 ? 'var(--accent)' : '#ef4444';
+  const urgentieKleur = dagenGeleden === null ? '#ef4444'
+    : dagenGeleden >= 28 ? '#ef4444'
+    : dagenGeleden >= 14 ? 'var(--accent)'
+    : '#10b981';
+
+  const zichtbaar = toonAlle ? records : records.slice(0, 8);
+
+  return (
+    <>
+      {/* Stat-rij */}
+      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+        {[
+          {
+            label: 'Laatste aanwezigheid',
+            waarde: laatste ? fmtDatum(laatste.sessiedatum) : 'Nooit',
+            sub: dagenGeleden !== null ? `${dagenGeleden} dag${dagenGeleden !== 1 ? 'en' : ''} geleden` : '—',
+            kleur: urgentieKleur,
+          },
+          { label: 'Aanwezig', waarde: aanwezig, sub: `van ${records.length} sessies`, kleur: '#10b981' },
+          { label: '% aanwezig', waarde: `${pct}%`, sub: 'over alle sessies', kleur: pctKleur },
+        ].map(s => (
+          <div key={s.label} style={{ flex: '1 1 130px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 14px', borderTop: `3px solid ${s.kleur}` }}>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: s.kleur, lineHeight: 1 }}>{s.waarde}</div>
+            <div className="tekst-klein" style={{ marginTop: 2 }}>{s.label}</div>
+            <div className="tekst-klein" style={{ color: 'var(--tekst-zacht)' }}>{s.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Progressiebalk */}
+      <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden', marginBottom: '1.25rem' }}>
+        <div style={{ height: '100%', width: `${pct}%`, background: pctKleur, borderRadius: 4, transition: 'width .5s ease' }} />
+      </div>
+
+      {/* Sessielijst */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {zichtbaar.map(r => (
+          <div key={r._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 12px', borderRadius: 6, background: r.aanwezig ? '#f0fdf4' : '#fef2f2', border: `1px solid ${r.aanwezig ? '#bbf7d0' : '#fecaca'}` }}>
+            <span style={{ fontSize: 13, fontWeight: 600 }}>{fmtDatum(r.sessiedatum)}</span>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              {r.notitie && <span className="tekst-klein" style={{ color: 'var(--tekst-zacht)', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.notitie}</span>}
+              <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: r.aanwezig ? '#bbf7d0' : '#fecaca', color: r.aanwezig ? '#065f46' : '#991b1b' }}>
+                {r.aanwezig ? 'Aanwezig' : 'Afwezig'}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {records.length > 8 && (
+        <button className="knop knop-secondair knop-klein" style={{ marginTop: '0.75rem' }} onClick={() => setToonAlle(t => !t)}>
+          {toonAlle ? 'Minder tonen' : `Alle ${records.length} sessies tonen`}
+        </button>
+      )}
+    </>
+  );
+}
 
 function StudentDetail() {
   const { id } = useParams();
@@ -167,6 +249,11 @@ function StudentDetail() {
           )}
         </section>
       )}
+
+      <section className="profiel-sectie">
+        <h2>Aanwezigheid</h2>
+        <AanwezigheidSectie studentId={id} />
+      </section>
 
       <section className="profiel-sectie">
         <div className="sectie-titel">
