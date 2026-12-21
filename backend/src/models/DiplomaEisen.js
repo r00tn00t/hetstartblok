@@ -1,13 +1,7 @@
 const mongoose = require('mongoose');
 
-// ENVOZ diplomalijnen
 const DIPLOMA_NAMEN = [
-  'Zwemstarter 1', 'Zwemstarter 2', 'Zwemstarter 3',
-  'Zwemprestatie 1', 'Zwemprestatie 2', 'Zwemprestatie 3',
-  'ABC-Survival A', 'ABC-Survival B', 'ABC-Survival C',
-  'Zwemvaardig 1', 'Zwemvaardig 2', 'Zwemvaardig 3',
-  'Zwemsurvival 1', 'Zwemsurvival 2', 'Zwemsurvival 3',
-  'Overig',
+  'Zwemsurvival A', 'Zwemsurvival B', 'Zwemsurvival C', 'Overig',
 ];
 
 const onderdeelSchema = new mongoose.Schema(
