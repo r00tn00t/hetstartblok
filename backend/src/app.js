@@ -8,6 +8,7 @@ app.use(express.json());
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/students', require('./routes/studentRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
 
 app.use((req, res) => res.status(404).json({ message: 'Route niet gevonden' }));
 app.use((err, req, res, next) => {

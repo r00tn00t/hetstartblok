@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import apiClient from '../api/axios';
 import { useAuth } from '../context/useAuth';
+import { magBewerken, magVerwijderen, magZwemkaart } from '../utils/rollen';
 
 const fmt = (d) => d ? new Date(d).toLocaleDateString('nl-NL') : '-';
 
@@ -13,9 +14,11 @@ function StudentDetail() {
   const [laden, setLaden] = useState(true);
   const [fout, setFout] = useState('');
   const [nieuwOnderdeel, setNieuwOnderdeel] = useState('');
+  const [bevestigVerwijder, setBevestigVerwijder] = useState(false);
 
-  const magBewerken = user?.rol === 'hoofdtrainer' || user?.rol === 'coordinator';
-  const magVerwijderen = user?.rol === 'coordinator';
+  const kanBewerken = magBewerken(user?.rol);
+  const kanVerwijderen = magVerwijderen(user?.rol);
+  const kanZwemkaart = magZwemkaart(user?.rol);
 
   useEffect(() => {
     let cancelled = false;
@@ -28,9 +31,8 @@ function StudentDetail() {
   }, [id]);
 
   const handleVerwijder = async () => {
-    if (!window.confirm('Leerling verwijderen?')) return;
     try { await apiClient.delete(`/students/${id}`); navigate('/'); }
-    catch (err) { setFout(err.response?.data?.message || 'Verwijderen mislukt'); }
+    catch (err) { setFout(err.response?.data?.message || 'Verwijderen mislukt'); setBevestigVerwijder(false); }
   };
 
   const handleVoegToe = async (e) => {
@@ -53,24 +55,45 @@ function StudentDetail() {
   };
 
   const handleVerwijderItem = async (item) => {
-    if (!window.confirm(`"${item.onderdeel}" verwijderen?`)) return;
     try { const { data } = await apiClient.delete(`/students/${id}/zwemkaart/${item._id}`); setStudent(data); }
     catch (err) { setFout(err.response?.data?.message || 'Verwijderen mislukt'); }
   };
 
   if (laden) return <p className="melding">Laden...</p>;
-  if (!student) return <p className="melding melding-fout">{fout}</p>;
+  if (!student) return <p className="melding melding-fout">{fout || 'Leerling niet gevonden'}</p>;
+
+  const pct = student.zwemkaart?.length
+    ? Math.round(student.zwemkaart.filter(i => i.status === 'behaald').length / student.zwemkaart.length * 100)
+    : null;
 
   return (
     <div className="pagina">
       <div className="pagina-header">
-        <h1>{student.naam}</h1>
+        <div>
+          <h1>{student.naam}</h1>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+            {student.locatie && <span className="badge badge-blauw">{student.locatie}</span>}
+            {student.activiteit && <span className="badge badge-oranje">{student.activiteit}</span>}
+          </div>
+        </div>
         <div className="knoppenrij">
-          {magBewerken && <Link to={`/leerlingen/${id}/bewerken`} className="btn btn-primair">Bewerken</Link>}
-          {magVerwijderen && <button type="button" className="btn btn-gevaar" onClick={handleVerwijder}>Verwijderen</button>}
+          {kanBewerken && <Link to={`/leerlingen/${id}/bewerken`} className="btn btn-blauw">Bewerken</Link>}
+          {kanVerwijderen && <button type="button" className="btn btn-gevaar" onClick={() => setBevestigVerwijder(true)}>Verwijderen</button>}
         </div>
       </div>
       {fout && <p className="melding melding-fout">{fout}</p>}
+
+      {bevestigVerwijder && (
+        <div className="bevestig-overlay">
+          <div className="bevestig-kaart">
+            <p>Weet je zeker dat je <strong>{student.naam}</strong> wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</p>
+            <div className="knoppenrij">
+              <button type="button" className="btn btn-ghost" onClick={() => setBevestigVerwijder(false)}>Annuleren</button>
+              <button type="button" className="btn btn-gevaar" onClick={handleVerwijder}>Verwijderen</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <section className="profiel-sectie">
         <h2>Profiel</h2>
@@ -78,9 +101,30 @@ function StudentDetail() {
           <dt>Geboortedatum</dt><dd>{fmt(student.geboortedatum)}</dd>
           <dt>Beperking</dt><dd>{student.beperking || '-'}</dd>
           <dt>Niveau</dt><dd>{student.niveau || '-'}</dd>
-          <dt>Medische aandachtspunten</dt><dd>{student.medischeAandachtspunten || '-'}</dd>
-          <dt>Wat werkt wel in het water</dt><dd>{student.watWerktInWater || '-'}</dd>
-          <dt>Wat werkt niet in het water</dt><dd>{student.watWerktNietInWater || '-'}</dd>
+          <dt>Wat werkt wel</dt><dd>{student.watWerktInWater || '-'}</dd>
+          <dt>Wat werkt niet</dt><dd>{student.watWerktNietInWater || '-'}</dd>
+          <dt>Medisch</dt><dd>{student.medischeAandachtspunten || '-'}</dd>
+        </dl>
+      </section>
+
+      <section className="profiel-sectie">
+        <h2>Medische details</h2>
+        <dl className="profiel-grid">
+          <dt>Toevallen</dt>
+          <dd>
+            {student.heeftToevallen ? <span className="badge badge-oranje">Ja</span> : <span className="badge badge-grijs">Nee</span>}
+            {student.heeftToevallen && student.toevallenToelichting && <span style={{ marginLeft: 8 }}>{student.toevallenToelichting}</span>}
+          </dd>
+          <dt>Allergieën</dt>
+          <dd>
+            {student.heeftAllergieën ? <span className="badge badge-oranje">Ja</span> : <span className="badge badge-grijs">Nee</span>}
+            {student.heeftAllergieën && student.allergieënToelichting && <span style={{ marginLeft: 8 }}>{student.allergieënToelichting}</span>}
+          </dd>
+          <dt>Medicijnen</dt>
+          <dd>
+            {student.gebruiktMedicijnen ? <span className="badge badge-oranje">Ja</span> : <span className="badge badge-grijs">Nee</span>}
+            {student.gebruiktMedicijnen && student.medicijnenToelichting && <span style={{ marginLeft: 8 }}>{student.medicijnenToelichting}</span>}
+          </dd>
         </dl>
       </section>
 
@@ -95,33 +139,50 @@ function StudentDetail() {
       </section>
 
       <section className="profiel-sectie">
-        <h2>Digitale zwemkaart</h2>
-        {student.zwemkaart.length === 0 ? <p className="melding">Nog geen onderdelen</p> : (
-          <table className="zwemkaart-tabel">
-            <thead><tr><th>Onderdeel</th><th>Status</th><th>Opmerking</th>{magVerwijderen && <th></th>}</tr></thead>
-            <tbody>
-              {student.zwemkaart.map(item => (
-                <tr key={item._id}>
-                  <td>{item.onderdeel}</td>
-                  <td>
-                    {magBewerken
-                      ? <select value={item.status} onChange={e => handleStatus(item, e.target.value)}><option value="behaald">Behaald</option><option value="niet behaald">Niet behaald</option></select>
-                      : <span className={`badge badge-${item.status === 'behaald' ? 'groen' : 'grijs'}`}>{item.status}</span>}
-                  </td>
-                  <td>
-                    {magBewerken
-                      ? <input type="text" defaultValue={item.opmerking} onBlur={e => { if (e.target.value !== item.opmerking) handleOpmerking(item, e.target.value); }} />
-                      : item.opmerking || '-'}
-                  </td>
-                  {magVerwijderen && <td><button type="button" className="btn btn-gevaar btn-klein" onClick={() => handleVerwijderItem(item)}>Verwijderen</button></td>}
+        <div className="sectie-titel">
+          <h2>Digitale zwemkaart{pct !== null ? ` — ${pct}% behaald` : ''}</h2>
+        </div>
+        {pct !== null && <div className="pct-balk" style={{ marginBottom: 14 }}><div className="pct-balk-vulling" style={{ width: `${pct}%` }} /></div>}
+        {student.zwemkaart.length === 0 ? <p className="melding">Nog geen onderdelen toegevoegd</p> : (
+          <div className="zwemkaart-wrap">
+            <table className="zwemkaart-tabel">
+              <thead>
+                <tr>
+                  <th>Onderdeel</th>
+                  <th>Status</th>
+                  <th>Opmerking</th>
+                  {kanVerwijderen && <th style={{ width: 90 }}></th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {student.zwemkaart.map(item => (
+                  <tr key={item._id}>
+                    <td>{item.onderdeel}</td>
+                    <td>
+                      {kanZwemkaart
+                        ? <select value={item.status} onChange={e => handleStatus(item, e.target.value)}>
+                            <option value="behaald">Behaald</option>
+                            <option value="niet behaald">Niet behaald</option>
+                          </select>
+                        : <span className={`badge badge-${item.status === 'behaald' ? 'groen' : 'grijs'}`}>{item.status}</span>}
+                    </td>
+                    <td>
+                      {kanZwemkaart
+                        ? <input type="text" defaultValue={item.opmerking} onBlur={e => { if (e.target.value !== item.opmerking) handleOpmerking(item, e.target.value); }} />
+                        : item.opmerking || '-'}
+                    </td>
+                    {kanVerwijderen && (
+                      <td><button type="button" className="btn btn-gevaar btn-klein" onClick={() => handleVerwijderItem(item)}>Verwijder</button></td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-        {magBewerken && (
+        {kanZwemkaart && (
           <form onSubmit={handleVoegToe} className="inline-formulier">
-            <input type="text" placeholder="Naam nieuw onderdeel" value={nieuwOnderdeel} onChange={e => setNieuwOnderdeel(e.target.value)} />
+            <input type="text" placeholder="Nieuw onderdeel..." value={nieuwOnderdeel} onChange={e => setNieuwOnderdeel(e.target.value)} />
             <button type="submit" className="btn btn-primair">Toevoegen</button>
           </form>
         )}

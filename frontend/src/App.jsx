@@ -6,6 +6,7 @@ import Register from './pages/Register';
 import StudentList from './pages/StudentList';
 import StudentDetail from './pages/StudentDetail';
 import StudentForm from './pages/StudentForm';
+import GebruikersBeheer from './pages/GebruikersBeheer';
 
 function App() {
   return (
@@ -16,9 +17,10 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/registreren" element={<Register />} />
           <Route path="/" element={<ProtectedRoute><StudentList /></ProtectedRoute>} />
-          <Route path="/leerlingen/nieuw" element={<ProtectedRoute rollen={['hoofdtrainer', 'coordinator']}><StudentForm /></ProtectedRoute>} />
+          <Route path="/leerlingen/nieuw" element={<ProtectedRoute rollen={['coordinator', 'directie']}><StudentForm /></ProtectedRoute>} />
           <Route path="/leerlingen/:id" element={<ProtectedRoute><StudentDetail /></ProtectedRoute>} />
-          <Route path="/leerlingen/:id/bewerken" element={<ProtectedRoute rollen={['hoofdtrainer', 'coordinator']}><StudentForm /></ProtectedRoute>} />
+          <Route path="/leerlingen/:id/bewerken" element={<ProtectedRoute rollen={['vrijwilliger', 'coordinator', 'directie']}><StudentForm /></ProtectedRoute>} />
+          <Route path="/gebruikers" element={<ProtectedRoute rollen={['directie']}><GebruikersBeheer /></ProtectedRoute>} />
         </Routes>
       </main>
     </div>

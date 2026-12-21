@@ -1,4 +1,16 @@
 const mongoose = require('mongoose');
+const { LOCATIES } = require('./User');
+
+const ACTIVITEITEN = [
+  'zwemles',
+  'ouder-kind',
+  'zeemeermin',
+  'aquafit',
+  'trimzwemmen',
+  'recreatief',
+  'conditie-techniek',
+  'banenzwemmen',
+];
 
 const zwemkaartOnderdeelSchema = new mongoose.Schema(
   {
@@ -13,7 +25,15 @@ const studentSchema = new mongoose.Schema(
   {
     naam: { type: String, required: true, trim: true },
     geboortedatum: { type: Date, required: true },
+    locatie: { type: String, enum: [...LOCATIES, ''], default: '' },
+    activiteit: { type: String, enum: [...ACTIVITEITEN, ''], default: '' },
     beperking: { type: String, trim: true, default: '' },
+    heeftToevallen: { type: Boolean, default: false },
+    toevallenToelichting: { type: String, trim: true, default: '' },
+    heeftAllergieën: { type: Boolean, default: false },
+    allergieënToelichting: { type: String, trim: true, default: '' },
+    gebruiktMedicijnen: { type: Boolean, default: false },
+    medicijnenToelichting: { type: String, trim: true, default: '' },
     medischeAandachtspunten: { type: String, trim: true, default: '' },
     watWerktInWater: { type: String, trim: true, default: '' },
     watWerktNietInWater: { type: String, trim: true, default: '' },
@@ -30,3 +50,4 @@ const studentSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('Student', studentSchema);
+module.exports.ACTIVITEITEN = ACTIVITEITEN;

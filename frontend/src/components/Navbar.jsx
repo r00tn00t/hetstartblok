@@ -1,20 +1,20 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import { ROL_LABEL, magAanmaken, magGebruikers } from '../utils/rollen';
 
 function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const handleLogout = () => { logout(); navigate('/login'); };
+
   return (
-    <nav className="navbar">
-      <div className="navbar-merk"><Link to="/">Het Startblok</Link></div>
-      <div className="navbar-links">
+    <header>
+      <div className="navbar-topbalk">
         {user ? (
           <>
-            <Link to="/">Leerlingen</Link>
-            {(user.rol === 'hoofdtrainer' || user.rol === 'coordinator') && <Link to="/leerlingen/nieuw">Nieuwe leerling</Link>}
-            <span className="navbar-gebruiker">{user.naam} ({user.rol})</span>
-            <button type="button" className="btn btn-secundair" onClick={() => { logout(); navigate('/login'); }}>Uitloggen</button>
+            <span className="navbar-gebruiker">{user.naam} · {ROL_LABEL[user.rol] || user.rol}{user.locatie ? ` · ${user.locatie}` : ''}</span>
+            <button type="button" onClick={handleLogout}>Uitloggen</button>
           </>
         ) : (
           <>
@@ -23,7 +23,17 @@ function Navbar() {
           </>
         )}
       </div>
-    </nav>
+      <nav className="navbar-hoofdbalk">
+        <Link to="/" className="navbar-merk">Het Startblok</Link>
+        {user && (
+          <div className="navbar-links">
+            <Link to="/">Leerlingen</Link>
+            {magAanmaken(user.rol) && <Link to="/leerlingen/nieuw">Nieuwe leerling</Link>}
+            {magGebruikers(user.rol) && <Link to="/gebruikers">Gebruikersbeheer</Link>}
+          </div>
+        )}
+      </nav>
+    </header>
   );
 }
 

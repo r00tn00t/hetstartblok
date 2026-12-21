@@ -1,12 +1,24 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+const LOCATIES = ['Pijnacker', 'Rotterdam', 'Zoetermeer', 'Delft', 'Naaldwijk', 'Poortugaal', 'Schiedam', 'Vlaardingen'];
+
 const userSchema = new mongoose.Schema(
   {
     naam: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     wachtwoord: { type: String, required: true, minlength: 6, select: false },
-    rol: { type: String, enum: ['vrijwilliger', 'hoofdtrainer', 'coordinator'], default: 'vrijwilliger' },
+    rol: {
+      type: String,
+      enum: ['ouder', 'vrijwilliger', 'coordinator', 'directie'],
+      default: 'vrijwilliger',
+    },
+    // coordinator: de locatie die zij beheren
+    locatie: { type: String, enum: [...LOCATIES, ''], default: '' },
+    // vrijwilliger: leerlingen die aan hen zijn toegewezen
+    toegewezenLeerlingen: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Student' }],
+    // ouder: het kind dat aan hen is gekoppeld
+    kind: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', default: null },
   },
   { timestamps: true }
 );
@@ -29,3 +41,4 @@ userSchema.methods.toJSON = function () {
 };
 
 module.exports = mongoose.model('User', userSchema);
+module.exports.LOCATIES = LOCATIES;
