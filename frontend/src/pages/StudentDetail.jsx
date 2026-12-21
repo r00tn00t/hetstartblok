@@ -138,11 +138,40 @@ function StudentDetail() {
         </dl>
       </section>
 
+      {/* Voortgangsgrafiek */}
+      {student.zwemkaart?.length > 0 && (
+        <section className="profiel-sectie">
+          <h2>Voortgang</h2>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
+            {[
+              { label: 'Behaald', waarde: student.zwemkaart.filter(i => i.status === 'behaald').length, kleur: '#22c55e' },
+              { label: 'Niet behaald', waarde: student.zwemkaart.filter(i => i.status !== 'behaald').length, kleur: '#e5e7eb' },
+            ].map(({ label, waarde, kleur }) => (
+              <div key={label} style={{ flex: 1, minWidth: 100, background: 'var(--kaart-achtergrond, #f9fafb)', borderRadius: 8, padding: '0.75rem 1rem', borderTop: `4px solid ${kleur}` }}>
+                <div style={{ fontSize: '1.75rem', fontWeight: 700, lineHeight: 1 }}>{waarde}</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--tekst-zacht)', marginTop: 4 }}>{label}</div>
+              </div>
+            ))}
+            {pct !== null && (
+              <div style={{ flex: 1, minWidth: 100, background: 'var(--kaart-achtergrond, #f9fafb)', borderRadius: 8, padding: '0.75rem 1rem', borderTop: '4px solid #006bbd' }}>
+                <div style={{ fontSize: '1.75rem', fontWeight: 700, lineHeight: 1 }}>{pct}%</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--tekst-zacht)', marginTop: 4 }}>Totaal behaald</div>
+              </div>
+            )}
+          </div>
+          {pct !== null && (
+            <div style={{ position: 'relative', height: 24, background: '#e5e7eb', borderRadius: 12, overflow: 'hidden', marginTop: '0.5rem' }}>
+              <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#006bbd,#0084e8)', borderRadius: 12, transition: 'width 0.5s ease' }} />
+              <span style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', fontWeight: 600, color: pct > 85 ? '#fff' : '#374151' }}>{pct}%</span>
+            </div>
+          )}
+        </section>
+      )}
+
       <section className="profiel-sectie">
         <div className="sectie-titel">
-          <h2>Digitale zwemkaart{pct !== null ? ` — ${pct}% behaald` : ''}</h2>
+          <h2>Digitale zwemkaart</h2>
         </div>
-        {pct !== null && <div className="pct-balk" style={{ marginBottom: 14 }}><div className="pct-balk-vulling" style={{ width: `${pct}%` }} /></div>}
         {student.zwemkaart.length === 0 ? <p className="melding">Nog geen onderdelen toegevoegd</p> : (
           <div className="zwemkaart-wrap">
             <table className="zwemkaart-tabel">

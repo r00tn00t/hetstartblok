@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
 const AuditLog = require('../models/AuditLog');
+const { stuurResetEmail } = require('../services/emailService');
 
 const maakToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 
@@ -43,7 +44,7 @@ const wachtwoordVergeten = async (req, res, next) => {
 
     // In productie: stuur via Nodemailer. Voor nu: geef token terug aan directie-console.
     const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:5173'}/wachtwoord-resetten/${token}`;
-    console.log(`[RESET] ${user.email}: ${resetUrl}`);
+    await stuurResetEmail({ naam: user.naam, email: user.email, resetUrl });
 
     res.json({ message: 'Als dit e-mailadres bekend is, ontvang je een reset-link.', _devResetUrl: process.env.NODE_ENV === 'development' ? resetUrl : undefined });
   } catch (error) { next(error); }
