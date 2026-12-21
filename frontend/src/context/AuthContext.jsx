@@ -25,11 +25,8 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const register = async (naam, email, wachtwoord, rol) => {
-    const { data } = await apiClient.post('/auth/register', { naam, email, wachtwoord, rol });
-    localStorage.setItem('token', data.token);
-    setToken(data.token);
-    setUser(data.user);
+  const register = async (naam, email, wachtwoord) => {
+    const { data } = await apiClient.post('/auth/register', { naam, email, wachtwoord });
     return data.user;
   };
 

@@ -1,15 +1,15 @@
 /**
  * Seed script: ENVOZ Zwemdiploma ABC-survival eisen
  * Run: node src/seedDiplomaEisen.js
- * Vereist: MONGODB_URI in omgeving of .env
+ * Vereist: MONGO_URI in omgeving of .env
  */
 require('dotenv').config();
 const mongoose = require('mongoose');
 const DiplomaEisen = require('./models/DiplomaEisen');
 
-const MONGO_URI = process.env.MONGODB_URI;
+const MONGO_URI = process.env.MONGO_URI;
 if (!MONGO_URI) {
-  console.error('MONGODB_URI niet ingesteld');
+  console.error('MONGO_URI niet ingesteld');
   process.exit(1);
 }
 
