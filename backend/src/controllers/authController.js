@@ -55,7 +55,7 @@ const wachtwoordResetten = async (req, res, next) => {
   try {
     const { token } = req.params;
     const { wachtwoord } = req.body;
-    if (!wachtwoord || wachtwoord.length < 6) return res.status(400).json({ message: 'Wachtwoord moet minimaal 6 tekens zijn' });
+    if (!wachtwoord || wachtwoord.length < 10) return res.status(400).json({ message: 'Wachtwoord moet minimaal 10 tekens zijn' });
 
     const hash = crypto.createHash('sha256').update(token).digest('hex');
     const user = await User.findOne({ resetToken: hash, resetTokenVerloopt: { $gt: Date.now() } }).select('+resetToken +resetTokenVerloopt');

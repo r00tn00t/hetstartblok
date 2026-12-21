@@ -47,7 +47,8 @@ function StudentList() {
       </div>
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-        <input type="search" placeholder="Zoek op naam..." value={zoekterm} onChange={e => setZoekterm(e.target.value)} className="zoekveld" style={{ flex: '2 1 180px', marginBottom: 0 }} />
+        <label htmlFor="zoek-leerling" className="sr-only">Zoek leerling op naam</label>
+        <input id="zoek-leerling" type="search" placeholder="Zoek op naam..." value={zoekterm} onChange={e => setZoekterm(e.target.value)} className="zoekveld" style={{ flex: '2 1 180px', marginBottom: 0 }} />
         {!isCoord && (
           <select value={filterLocatie} onChange={e => setFilterLocatie(e.target.value)} style={{ flex: '1 1 140px', padding: '10px 12px', border: '1px solid var(--border)', borderRadius: 6, font: 'inherit', background: 'var(--bg-kaart)', color: 'var(--text)' }}>
             <option value="">Alle locaties</option>

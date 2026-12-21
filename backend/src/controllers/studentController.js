@@ -4,10 +4,12 @@ const AuditLog = require('../models/AuditLog');
 const log = (req, actie, student, details) =>
   AuditLog.create({ gebruiker: req.user._id, gebruikerNaam: req.user.naam, actie, model: 'Student', documentId: student._id, documentNaam: student.naam, details }).catch(() => {});
 
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const getStudents = async (req, res, next) => {
   try {
     const filter = { ...req.studentFilter };
-    if (req.query.search) filter.naam = { $regex: req.query.search, $options: 'i' };
+    if (req.query.search) filter.naam = { $regex: escapeRegex(req.query.search), $options: 'i' };
     if (req.query.locatie) filter.locatie = req.query.locatie;
     if (req.query.activiteit) filter.activiteit = req.query.activiteit;
     res.json(await Student.find(filter).sort({ naam: 1 }));

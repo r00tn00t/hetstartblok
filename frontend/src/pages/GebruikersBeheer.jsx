@@ -68,11 +68,11 @@ function GebruikersBeheer() {
         <table className="data-tabel">
           <thead>
             <tr>
-              <th>Naam</th>
-              <th>E-mail</th>
-              <th>Rol</th>
-              <th>Locatie</th>
-              <th style={{ width: 140 }}></th>
+              <th scope="col">Naam</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Locatie</th>
+              <th scope="col" style={{ width: 140 }}></th>
             </tr>
           </thead>
           <tbody>

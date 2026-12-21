@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import DOMPurify from 'dompurify';
 import apiClient from '../api/axios';
 import { useAuth } from '../context/useAuth';
 
@@ -216,7 +217,10 @@ function renderInhoud(tekst) {
   };
 
   regels.forEach((regel, i) => {
-    const bold = regel.replace(/\*\*(.*?)\*\*/g, (_, t) => `<strong>${t}</strong>`);
+    const bold = DOMPurify.sanitize(
+      regel.replace(/\*\*(.*?)\*\*/g, (_, t) => `<strong>${t}</strong>`),
+      { ALLOWED_TAGS: ['strong', 'em'], ALLOWED_ATTR: [] }
+    );
     if (regel.startsWith('- ')) {
       inLijst = true;
       lijstItems.push(<li key={i} dangerouslySetInnerHTML={{ __html: bold.slice(2) }} style={{ marginBottom: 2 }} />);
@@ -238,18 +242,27 @@ function renderInhoud(tekst) {
   return result;
 }
 
-function ArtikelKaart({ artikel, kanBeheren, onVerwijder }) {
+function ArtikelKaart({ artikel, kanBeheren, onVerwijder, bevestigId, setBevestigId }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="kaart" style={{ cursor: 'default', marginBottom: '0.5rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => setOpen(o => !o)}>
+      <button type="button" aria-expanded={open} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', color: 'inherit', padding: 0, textAlign: 'left' }} onClick={() => setOpen(o => !o)}>
         <span style={{ fontWeight: 600 }}>{artikel.titel}</span>
         <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}>
           <span className="tekst-klein">{artikel.aangemaaktDoor?.naam}</span>
-          {kanBeheren && <button className="knop knop-gevaar knop-klein" onClick={e => { e.stopPropagation(); onVerwijder(artikel._id); }}>✕</button>}
-          <span style={{ fontSize: 18, color: 'var(--accent)', userSelect: 'none' }}>{open ? '▲' : '▼'}</span>
+          {kanBeheren && (
+            bevestigId === artikel._id ? (
+              <>
+                <button type="button" className="knop knop-gevaar knop-klein" onClick={e => { e.stopPropagation(); onVerwijder(artikel._id); }}>Ja</button>
+                <button type="button" className="knop knop-secondair knop-klein" onClick={e => { e.stopPropagation(); setBevestigId(null); }}>Nee</button>
+              </>
+            ) : (
+              <button type="button" className="knop knop-gevaar knop-klein" aria-label="Artikel verwijderen" onClick={e => { e.stopPropagation(); setBevestigId(artikel._id); }}>✕</button>
+            )
+          )}
+          <span style={{ fontSize: 18, color: 'var(--accent)', userSelect: 'none' }} aria-hidden="true">{open ? '▲' : '▼'}</span>
         </div>
-      </div>
+      </button>
       {open && (
         <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border)', fontSize: '0.9rem', lineHeight: 1.75 }}>
           {renderInhoud(artikel.inhoud)}
@@ -292,9 +305,10 @@ export default function Kennispagina() {
     finally { setOpslaan(false); }
   };
 
+  const [bevestigVerwijder, setBevestigVerwijder] = useState(null);
+
   const verwijder = async (id) => {
-    if (!confirm('Verwijderen?')) return;
-    try { await apiClient.delete(`/kennis/${id}`); await haalArtikelen(); }
+    try { await apiClient.delete(`/kennis/${id}`); setBevestigVerwijder(null); await haalArtikelen(); }
     catch { setFout('Fout bij verwijderen'); }
   };
 
@@ -365,14 +379,14 @@ export default function Kennispagina() {
       {/* ENVOZ basisinhoud */}
       {starterInhoud && (
         <div className="kaart" style={{ marginBottom: '1.25rem', borderLeft: `4px solid var(--primair)`, cursor: 'default' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: toonStarterInhoud ? '0.75rem' : 0, cursor: 'pointer' }} onClick={() => setToonStarterInhoud(o => !o)}>
+          <button type="button" aria-expanded={toonStarterInhoud} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: toonStarterInhoud ? '0.75rem' : 0, cursor: 'pointer', width: '100%', background: 'none', border: 'none', font: 'inherit', color: 'inherit', padding: 0, textAlign: 'left' }} onClick={() => setToonStarterInhoud(o => !o)}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 20 }}>{CATEGORIE_ICON[actieveCategorie]}</span>
+              <span style={{ fontSize: 20 }} aria-hidden="true">{CATEGORIE_ICON[actieveCategorie]}</span>
               <span style={{ fontWeight: 700 }}>{actieveCategorie}</span>
               <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 11, background: '#dbeafe', color: '#1d4ed8', fontWeight: 700 }}>ENVOZ richtlijn</span>
             </div>
-            <span style={{ fontSize: 16, color: 'var(--tekst-zacht)' }}>{toonStarterInhoud ? '▲' : '▼'}</span>
-          </div>
+            <span style={{ fontSize: 16, color: 'var(--tekst-zacht)' }} aria-hidden="true">{toonStarterInhoud ? '▲' : '▼'}</span>
+          </button>
           {toonStarterInhoud && (
             <div style={{ fontSize: '0.9rem', lineHeight: 1.75, paddingTop: '0.5rem', borderTop: '1px solid var(--border)' }}>
               {renderInhoud(starterInhoud)}
@@ -386,7 +400,7 @@ export default function Kennispagina() {
         <>
           <h2 style={{ marginBottom: '0.75rem' }}>Aanvullende artikelen</h2>
           {gefilterd.map(artikel => (
-            <ArtikelKaart key={artikel._id} artikel={artikel} kanBeheren={kanBeheren} onVerwijder={verwijder} />
+            <ArtikelKaart key={artikel._id} artikel={artikel} kanBeheren={kanBeheren} onVerwijder={verwijder} bevestigId={bevestigVerwijder} setBevestigId={setBevestigVerwijder} />
           ))}
         </>
       )}

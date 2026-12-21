@@ -28,12 +28,12 @@ function Register() {
         <label htmlFor="email">E-mailadres</label>
         <input id="email" type="email" value={form.email} onChange={set('email')} required />
         <label htmlFor="wachtwoord">Wachtwoord</label>
-        <input id="wachtwoord" type="password" minLength={6} value={form.wachtwoord} onChange={set('wachtwoord')} required />
+        <input id="wachtwoord" type="password" minLength={10} value={form.wachtwoord} onChange={set('wachtwoord')} required />
         <label htmlFor="rol">Rol</label>
         <select id="rol" value={form.rol} onChange={set('rol')}>
-          <option value="vrijwilliger">Vrijwilliger (alleen-lezen)</option>
-          <option value="hoofdtrainer">Hoofdtrainer</option>
+          <option value="vrijwilliger">Vrijwilliger</option>
           <option value="coordinator">Coördinator</option>
+          <option value="directie">Directie</option>
         </select>
         <button type="submit" className="btn btn-primair" disabled={bezig}>{bezig ? 'Bezig...' : 'Registreren'}</button>
       </form>

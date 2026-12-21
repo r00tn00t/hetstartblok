@@ -3,7 +3,7 @@ const {
   getEisenLijst, getEisen, maakEisen, updateEisen, verwijderEisen,
   getVoortgang, startVoortgang, updateOnderdeel, verwijderVoortgang,
 } = require('../controllers/diplomaController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorize, scopeStudents } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(protect);
@@ -18,15 +18,15 @@ router.route('/eisen/:id')
   .put(authorize('coordinator', 'directie'), updateEisen)
   .delete(authorize('directie'), verwijderEisen);
 
-// Voortgang per leerling
+// Voortgang per leerling — scopeStudents controleert toegang
 router.route('/voortgang/:studentId')
-  .get(getVoortgang)
-  .post(authorize('vrijwilliger', 'coordinator', 'directie'), startVoortgang);
+  .get(scopeStudents, getVoortgang)
+  .post(authorize('vrijwilliger', 'coordinator', 'directie'), scopeStudents, startVoortgang);
 
 router.route('/voortgang/:studentId/:voortgangId/onderdeel/:onderdeelId')
-  .patch(authorize('vrijwilliger', 'coordinator', 'directie'), updateOnderdeel);
+  .patch(authorize('vrijwilliger', 'coordinator', 'directie'), scopeStudents, updateOnderdeel);
 
 router.route('/voortgang/:studentId/:voortgangId')
-  .delete(authorize('coordinator', 'directie'), verwijderVoortgang);
+  .delete(authorize('coordinator', 'directie'), scopeStudents, verwijderVoortgang);
 
 module.exports = router;

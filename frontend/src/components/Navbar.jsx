@@ -23,7 +23,7 @@ function Navbar() {
           </>
         )}
       </div>
-      <nav className="navbar-hoofdbalk">
+      <nav className="navbar-hoofdbalk" aria-label="Hoofdnavigatie">
         <Link to="/" className="navbar-merk">Het Startblok</Link>
         {user && (
           <div className="navbar-links">

@@ -52,11 +52,13 @@ function DiplomaEisSectie({ studentId, activiteit, kanAfvinken }) {
     } catch { /* stil */ }
   };
 
+  const [bevestigVoortgang, setBevestigVoortgang] = useState(null);
+
   const verwijderVoortgang = async (voortgangId) => {
-    if (!confirm('Diploma-voortgang verwijderen?')) return;
     try {
       await apiClient.delete(`/diploma/voortgang/${studentId}/${voortgangId}`);
       setVoortgangen(vs => vs.filter(v => v._id !== voortgangId));
+      setBevestigVoortgang(null);
     } catch { /* stil */ }
   };
 
@@ -116,7 +118,7 @@ function DiplomaEisSectie({ studentId, activiteit, kanAfvinken }) {
             return (
               <div key={v._id} style={{ border: `1px solid ${v.diplomaBehaald ? '#bbf7d0' : 'var(--border)'}`, borderRadius: 8, background: v.diplomaBehaald ? '#f0fdf4' : 'var(--bg-kaart)', overflow: 'hidden' }}>
                 {/* Header */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', cursor: 'pointer' }} onClick={() => setOpenVoortgang(isOpen ? null : v._id)}>
+                <button type="button" aria-expanded={isOpen} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', cursor: 'pointer', width: '100%', background: 'none', border: 'none', textAlign: 'left', font: 'inherit', color: 'inherit' }} onClick={() => setOpenVoortgang(isOpen ? null : v._id)}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: 700, fontSize: 14 }}>{eis.diplomaNaam}</span>
@@ -133,11 +135,18 @@ function DiplomaEisSectie({ studentId, activiteit, kanAfvinken }) {
                   </div>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                     {kanAfvinken && (
-                      <button className="knop knop-gevaar knop-klein" style={{ fontSize: 11 }} onClick={e => { e.stopPropagation(); verwijderVoortgang(v._id); }}>✕</button>
+                      bevestigVoortgang === v._id ? (
+                        <>
+                          <button className="knop knop-gevaar knop-klein" style={{ fontSize: 11 }} onClick={e => { e.stopPropagation(); verwijderVoortgang(v._id); }}>Ja, verwijder</button>
+                          <button className="knop knop-secondair knop-klein" style={{ fontSize: 11 }} onClick={e => { e.stopPropagation(); setBevestigVoortgang(null); }}>Annuleer</button>
+                        </>
+                      ) : (
+                        <button className="knop knop-gevaar knop-klein" style={{ fontSize: 11 }} aria-label="Diploma verwijderen" onClick={e => { e.stopPropagation(); setBevestigVoortgang(v._id); }}>✕</button>
+                      )
                     )}
-                    <span style={{ fontSize: 14, color: 'var(--tekst-zacht)' }}>{isOpen ? '▲' : '▼'}</span>
+                    <span style={{ fontSize: 14, color: 'var(--tekst-zacht)' }} aria-hidden="true">{isOpen ? '▲' : '▼'}</span>
                   </div>
-                </div>
+                </button>
 
                 {/* Checklist */}
                 {isOpen && (
@@ -528,10 +537,10 @@ function StudentDetail() {
             <table className="zwemkaart-tabel">
               <thead>
                 <tr>
-                  <th>Onderdeel</th>
-                  <th>Status</th>
-                  <th>Opmerking</th>
-                  {kanVerwijderen && <th style={{ width: 90 }}></th>}
+                  <th scope="col">Onderdeel</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Opmerking</th>
+                  {kanVerwijderen && <th scope="col" style={{ width: 90 }}></th>}
                 </tr>
               </thead>
               <tbody>

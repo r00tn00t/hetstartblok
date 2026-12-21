@@ -1,5 +1,12 @@
 const DiplomaEisen = require('../models/DiplomaEisen');
 const DiplomaVoortgang = require('../models/DiplomaVoortgang');
+const Student = require('../models/Student');
+
+const checkStudentToegang = async (req, res) => {
+  const student = await Student.findOne({ _id: req.params.studentId, ...req.studentFilter });
+  if (!student) { res.status(403).json({ message: 'Geen toegang tot deze leerling' }); return false; }
+  return true;
+};
 
 // ── DiplomaEisen (beheer) ──────────────────────────────────────────────────
 
@@ -50,6 +57,7 @@ exports.verwijderEisen = async (req, res) => {
 // Haal alle voortgangen op voor een leerling
 exports.getVoortgang = async (req, res) => {
   try {
+    if (!await checkStudentToegang(req, res)) return;
     const voortgang = await DiplomaVoortgang.find({ student: req.params.studentId })
       .populate('diplomaEisen', 'diplomaNaam lijn omschrijving onderdelen')
       .sort('-createdAt');
@@ -60,6 +68,7 @@ exports.getVoortgang = async (req, res) => {
 // Start voortgang op een diploma voor een leerling (maakt de checklist aan)
 exports.startVoortgang = async (req, res) => {
   try {
+    if (!await checkStudentToegang(req, res)) return;
     const { diplomaEisenId } = req.body;
     const eisen = await DiplomaEisen.findById(diplomaEisenId);
     if (!eisen) return res.status(404).json({ message: 'DiplomaEisen niet gevonden' });
@@ -84,6 +93,7 @@ exports.startVoortgang = async (req, res) => {
 // Vink een onderdeel af (of verwijder vinkje)
 exports.updateOnderdeel = async (req, res) => {
   try {
+    if (!await checkStudentToegang(req, res)) return;
     const { behaald, opmerking } = req.body;
     const voortgang = await DiplomaVoortgang.findOne({ student: req.params.studentId, _id: req.params.voortgangId });
     if (!voortgang) return res.status(404).json({ message: 'Voortgang niet gevonden' });
@@ -122,6 +132,7 @@ exports.updateOnderdeel = async (req, res) => {
 // Verwijder voortgang
 exports.verwijderVoortgang = async (req, res) => {
   try {
+    if (!await checkStudentToegang(req, res)) return;
     await DiplomaVoortgang.findOneAndDelete({ student: req.params.studentId, _id: req.params.voortgangId });
     res.json({ message: 'Verwijderd' });
   } catch (err) { res.status(500).json({ message: err.message }); }

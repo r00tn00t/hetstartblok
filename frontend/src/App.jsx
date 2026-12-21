@@ -27,7 +27,7 @@ function App() {
   return (
     <div className="app">
       <Navbar />
-      <main className="main-inhoud">
+      <main className="main-inhoud" id="main-content">
         <Routes>
           {/* Publiek */}
           <Route path="/login" element={<Login />} />

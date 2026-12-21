@@ -160,7 +160,7 @@ function StudentForm() {
           {form.zwemkaart.length === 0 ? <p className="melding">Nog geen onderdelen</p> : (
             <div className="zwemkaart-wrap">
               <table className="zwemkaart-tabel">
-                <thead><tr><th>Onderdeel</th><th>Status</th><th>Opmerking</th><th></th></tr></thead>
+                <thead><tr><th scope="col">Onderdeel</th><th scope="col">Status</th><th scope="col">Opmerking</th><th scope="col"></th></tr></thead>
                 <tbody>
                   {form.zwemkaart.map((item, i) => (
                     <tr key={item._id || i}>

@@ -30,6 +30,7 @@ export default function Agenda() {
   const [laden, setLaden] = useState(false);
   const [toonForm, setToonForm] = useState(false);
   const [bewerken, setBewerken] = useState(null);
+  const [bevestigVerwijder, setBevestigVerwijder] = useState(null);
   const [form, setForm] = useState({ titel: '', datum: vandaag, eindDatum: '', vanTijd: '', totTijd: '', locatie: '', beschrijving: '', type: 'overig', zichtbaarVoor: 'iedereen' });
   const [opslaan, setOpslaan] = useState(false);
   const [fout, setFout] = useState('');
@@ -60,8 +61,7 @@ export default function Agenda() {
   };
 
   const verwijder = async (id) => {
-    if (!confirm('Verwijderen?')) return;
-    try { await apiClient.delete(`/agenda/${id}`); await haalItems(); }
+    try { await apiClient.delete(`/agenda/${id}`); setBevestigVerwijder(null); await haalItems(); }
     catch { setFout('Fout bij verwijderen'); }
   };
 
@@ -197,8 +197,15 @@ export default function Agenda() {
                           </div>
                           {kanBeheren && (
                             <div style={{ display: 'flex', gap: '.5rem' }}>
-                              <button className="knop knop-secondair knop-klein" onClick={() => startBewerken(item)}>✎</button>
-                              <button className="knop knop-gevaar knop-klein" onClick={() => verwijder(item._id)}>✕</button>
+                              <button className="knop knop-secondair knop-klein" aria-label="Bewerken" onClick={() => startBewerken(item)}>✎</button>
+                              {bevestigVerwijder === item._id ? (
+                                <>
+                                  <button className="knop knop-gevaar knop-klein" onClick={() => verwijder(item._id)}>Ja</button>
+                                  <button className="knop knop-secondair knop-klein" onClick={() => setBevestigVerwijder(null)}>Nee</button>
+                                </>
+                              ) : (
+                                <button className="knop knop-gevaar knop-klein" aria-label="Verwijderen" onClick={() => setBevestigVerwijder(item._id)}>✕</button>
+                              )}
                             </div>
                           )}
                         </div>

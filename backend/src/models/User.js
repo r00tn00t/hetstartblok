@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema(
   {
     naam: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    wachtwoord: { type: String, required: true, minlength: 6, select: false },
+    wachtwoord: { type: String, required: true, minlength: 10, select: false },
     rol: {
       type: String,
       enum: ['ouder', 'vrijwilliger', 'coordinator', 'directie'],
