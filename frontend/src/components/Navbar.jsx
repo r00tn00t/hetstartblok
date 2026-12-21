@@ -37,6 +37,7 @@ function Navbar() {
             <Link to="/kennis">Kennispagina</Link>
             {magAanmaken(user.rol) && <Link to="/leerlingen/nieuw">Nieuwe leerling</Link>}
             <Link to="/ideeen">Ideeënbus</Link>
+            {magBadindeling(user.rol) && <Link to="/diploma-eisen">Diploma-eisen</Link>}
             {magGebruikers(user.rol) && <Link to="/gebruikers">Gebruikersbeheer</Link>}
             {magGebruikers(user.rol) && <Link to="/auditlog">Auditlog</Link>}
           </div>

@@ -1,8 +1,186 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import apiClient from '../api/axios';
 import { useAuth } from '../context/useAuth';
 import { magBewerken, magVerwijderen, magZwemkaart } from '../utils/rollen';
+
+function DiplomaEisSectie({ studentId, activiteit, kanAfvinken }) {
+  const [voortgangen, setVoortgangen] = useState([]);
+  const [beschikbaar, setBeschikbaar] = useState([]);
+  const [openVoortgang, setOpenVoortgang] = useState(null);
+  const [toonToevoegen, setToonToevoegen] = useState(false);
+  const [gekozenEis, setGekozenEis] = useState('');
+  const [laden, setLaden] = useState(true);
+  const [bezig, setBezig] = useState(false);
+
+  const haal = useCallback(async () => {
+    setLaden(true);
+    try {
+      const [vRes, eRes] = await Promise.all([
+        apiClient.get(`/diploma/voortgang/${studentId}`),
+        apiClient.get('/diploma/eisen'),
+      ]);
+      setVoortgangen(vRes.data);
+      setBeschikbaar(eRes.data);
+      // Stel standaard open in op eerste actieve voortgang
+      if (vRes.data.length > 0 && !openVoortgang) setOpenVoortgang(vRes.data[0]._id);
+    } catch { /* stil */ }
+    finally { setLaden(false); }
+  }, [studentId]); // eslint-disable-line
+
+  useEffect(() => { haal(); }, [haal]);
+
+  const startDiploma = async () => {
+    if (!gekozenEis) return;
+    setBezig(true);
+    try {
+      await apiClient.post(`/diploma/voortgang/${studentId}`, { diplomaEisenId: gekozenEis });
+      setToonToevoegen(false); setGekozenEis('');
+      await haal();
+    } catch { /* stil */ }
+    finally { setBezig(false); }
+  };
+
+  const toggleOnderdeel = async (voortgangId, onderdeelId, huidigBehaald) => {
+    if (!kanAfvinken) return;
+    try {
+      const { data } = await apiClient.patch(
+        `/diploma/voortgang/${studentId}/${voortgangId}/onderdeel/${onderdeelId}`,
+        { behaald: !huidigBehaald }
+      );
+      setVoortgangen(vs => vs.map(v => v._id === voortgangId ? data : v));
+    } catch { /* stil */ }
+  };
+
+  const verwijderVoortgang = async (voortgangId) => {
+    if (!confirm('Diploma-voortgang verwijderen?')) return;
+    try {
+      await apiClient.delete(`/diploma/voortgang/${studentId}/${voortgangId}`);
+      setVoortgangen(vs => vs.filter(v => v._id !== voortgangId));
+    } catch { /* stil */ }
+  };
+
+  if (laden) return <p className="tekst-klein" style={{ color: 'var(--tekst-zacht)' }}>Laden…</p>;
+
+  // Suggereer eisen die passen bij de activiteit van de leerling
+  const passend = beschikbaar.filter(e => !e.activiteiten?.length || e.activiteiten.includes(activiteit));
+  const nochAanwezig = beschikbaar.filter(e => !voortgangen.find(v => v.diplomaEisen?._id === e._id));
+
+  return (
+    <div>
+      {/* Toevoegen */}
+      {kanAfvinken && (
+        <div style={{ marginBottom: '1rem' }}>
+          {toonToevoegen ? (
+            <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center', padding: '10px 12px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8 }}>
+              <select className="invoer" style={{ flex: '1 1 220px' }} value={gekozenEis} onChange={e => setGekozenEis(e.target.value)}>
+                <option value="">Kies diploma…</option>
+                {passend.length > 0 && (
+                  <optgroup label={`Passend bij ${activiteit || 'groep'}`}>
+                    {passend.filter(e => nochAanwezig.find(n => n._id === e._id)).map(e => (
+                      <option key={e._id} value={e._id}>{e.diplomaNaam} — {e.lijn}</option>
+                    ))}
+                  </optgroup>
+                )}
+                {nochAanwezig.filter(e => !passend.find(p => p._id === e._id)).length > 0 && (
+                  <optgroup label="Overige diploma's">
+                    {nochAanwezig.filter(e => !passend.find(p => p._id === e._id)).map(e => (
+                      <option key={e._id} value={e._id}>{e.diplomaNaam} — {e.lijn}</option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+              <button className="knop knop-primair knop-klein" onClick={startDiploma} disabled={bezig || !gekozenEis}>Starten</button>
+              <button className="knop knop-secondair knop-klein" onClick={() => setToonToevoegen(false)}>Annuleren</button>
+            </div>
+          ) : (
+            <button className="knop knop-secondair knop-klein" onClick={() => setToonToevoegen(true)}>+ Diploma toevoegen</button>
+          )}
+        </div>
+      )}
+
+      {voortgangen.length === 0 ? (
+        <p className="tekst-klein" style={{ color: 'var(--tekst-zacht)' }}>
+          Geen diploma gekoppeld.{kanAfvinken ? ' Klik "+ Diploma toevoegen" om een ENVOZ-diploma te starten.' : ''}
+        </p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
+          {voortgangen.map(v => {
+            const eis = v.diplomaEisen;
+            if (!eis) return null;
+            const behaald = v.onderdelen.filter(o => o.behaald).length;
+            const totaal = v.onderdelen.length;
+            const pct = totaal ? Math.round((behaald / totaal) * 100) : 0;
+            const isOpen = openVoortgang === v._id;
+
+            return (
+              <div key={v._id} style={{ border: `1px solid ${v.diplomaBehaald ? '#bbf7d0' : 'var(--border)'}`, borderRadius: 8, background: v.diplomaBehaald ? '#f0fdf4' : 'var(--bg-kaart)', overflow: 'hidden' }}>
+                {/* Header */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', cursor: 'pointer' }} onClick={() => setOpenVoortgang(isOpen ? null : v._id)}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: 700, fontSize: 14 }}>{eis.diplomaNaam}</span>
+                      <span style={{ padding: '1px 7px', borderRadius: 10, fontSize: 11, background: '#dbeafe', color: '#1d4ed8', fontWeight: 700 }}>{eis.lijn}</span>
+                      {v.diplomaBehaald && <span style={{ padding: '1px 7px', borderRadius: 10, fontSize: 11, background: '#bbf7d0', color: '#065f46', fontWeight: 700 }}>🎓 Behaald!</span>}
+                    </div>
+                    {/* Progressiebalk */}
+                    <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ flex: 1, height: 6, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${pct}%`, background: v.diplomaBehaald ? '#22c55e' : 'var(--primair)', borderRadius: 3, transition: 'width .4s ease' }} />
+                      </div>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--tekst-zacht)', whiteSpace: 'nowrap' }}>{behaald}/{totaal}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    {kanAfvinken && (
+                      <button className="knop knop-gevaar knop-klein" style={{ fontSize: 11 }} onClick={e => { e.stopPropagation(); verwijderVoortgang(v._id); }}>✕</button>
+                    )}
+                    <span style={{ fontSize: 14, color: 'var(--tekst-zacht)' }}>{isOpen ? '▲' : '▼'}</span>
+                  </div>
+                </div>
+
+                {/* Checklist */}
+                {isOpen && (
+                  <div style={{ borderTop: '1px solid var(--border)', padding: '10px 14px' }}>
+                    {/* Groepeer per categorie */}
+                    {Object.entries(
+                      v.onderdelen.reduce((acc, o) => {
+                        const eisOnderdeel = eis.onderdelen?.find(e => String(e._id) === String(o.onderdeelId));
+                        const cat = eisOnderdeel?.categorie || 'Algemeen';
+                        if (!acc[cat]) acc[cat] = [];
+                        acc[cat].push({ ...o, verplicht: eisOnderdeel?.verplicht !== false });
+                        return acc;
+                      }, {})
+                    ).map(([cat, items]) => (
+                      <div key={cat} style={{ marginBottom: '0.75rem' }}>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--tekst-zacht)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 1 }}>{cat}</div>
+                        {items.map(o => (
+                          <div key={o._id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '5px 4px', borderRadius: 5, cursor: kanAfvinken ? 'pointer' : 'default', background: o.behaald ? 'rgba(34,197,94,.07)' : 'transparent' }}
+                            onClick={() => toggleOnderdeel(v._id, o._id, o.behaald)}>
+                            <div style={{ width: 20, height: 20, borderRadius: 4, border: `2px solid ${o.behaald ? '#22c55e' : 'var(--border)'}`, background: o.behaald ? '#22c55e' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all .15s' }}>
+                              {o.behaald && <span style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>✓</span>}
+                            </div>
+                            <span style={{ flex: 1, fontSize: 13, textDecoration: o.behaald ? 'line-through' : 'none', color: o.behaald ? 'var(--tekst-zacht)' : 'inherit' }}>{o.tekst}</span>
+                            {!o.verplicht && <span style={{ fontSize: 10, color: 'var(--tekst-zacht)' }}>opt.</span>}
+                            {o.behaaldDoor?.naam && (
+                              <span style={{ fontSize: 10, color: 'var(--tekst-zacht)', whiteSpace: 'nowrap' }}>
+                                {new Date(o.behaaldOp).toLocaleDateString('nl-NL', { day: '2-digit', month: 'short' })}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const fmt = (d) => d ? new Date(d).toLocaleDateString('nl-NL') : '-';
 const fmtDatum = (d) => d ? new Date(d).toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
@@ -329,6 +507,15 @@ function StudentDetail() {
           studentId={id}
           locatie={student.locatie}
           kanRegistreren={['vrijwilliger', 'coordinator', 'directie'].includes(user?.rol)}
+        />
+      </section>
+
+      <section className="profiel-sectie">
+        <h2>ENVOZ diploma-eisen</h2>
+        <DiplomaEisSectie
+          studentId={id}
+          activiteit={student.activiteit}
+          kanAfvinken={['vrijwilliger', 'coordinator', 'directie'].includes(user?.rol)}
         />
       </section>
 

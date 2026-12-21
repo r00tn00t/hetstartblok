@@ -21,6 +21,7 @@ import Agenda from './pages/Agenda';
 import Rooster from './pages/Rooster';
 import Berichten from './pages/Berichten';
 import Kennispagina from './pages/Kennispagina';
+import DiplomaEisenBeheer from './pages/DiplomaEisenBeheer';
 
 function App() {
   return (
@@ -73,6 +74,9 @@ function App() {
 
           {/* Kennispagina */}
           <Route path="/kennis" element={<ProtectedRoute><Kennispagina /></ProtectedRoute>} />
+
+          {/* Diploma-eisen beheer */}
+          <Route path="/diploma-eisen" element={<ProtectedRoute rollen={['coordinator', 'directie']}><DiplomaEisenBeheer /></ProtectedRoute>} />
         </Routes>
       </main>
     </div>
