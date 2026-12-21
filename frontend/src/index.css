@@ -1,19 +1,29 @@
 /* ── Tokens — huisstijl Het Startblok ─────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Finger+Paint&display=swap');
+
 :root {
-  --text:           #2e2e2e;
-  --text-licht:     #666666;
-  --bg:             #f0f7fc;
+  --text:           #1a1a1a;
+  --text-licht:     #555555;
+  --bg:             #f5f8fa;
   --bg-kaart:       #ffffff;
-  --border:         #c8dce9;
+  --border:         #d0e3ef;
   --primair:        #006bbd;
   --primair-donker: #005aac;
   --accent:         #ff7300;
   --accent-donker:  #d96200;
-  --lichtblauw:     #bde5f0;
+  --accent-licht:   #fff4ec;
+  --lichtblauw:     #ddeef8;
   --secundair:      #6c757d;
   --gevaar:         #c0392b;
   --groen:          #27ae60;
   --grijs:          #adb5bd;
+  --geel:           #f59e0b;
+  /* Aliassen voor pagina-componenten */
+  --blauw:          var(--primair);
+  --oranje:         var(--accent);
+  --rand:           var(--border);
+  --bg-midden:      var(--bg);
+  --tekst-zacht:    var(--text-licht);
   font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -50,7 +60,7 @@ body { margin: 0; }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 .app { display: flex; flex-direction: column; min-height: 100vh; }
 a { color: var(--primair); }
-h1 { margin: 0 0 20px; font-size: 1.6rem; color: var(--primair); font-weight: 700; }
+h1 { margin: 0 0 20px; font-size: 1.6rem; color: var(--accent); font-weight: 700; font-family: 'Finger Paint', system-ui; }
 h2 { margin: 0 0 14px; font-size: 1.1rem; color: var(--primair); font-weight: 700; }
 
 /* ── Navbar ─────────────────────────────────────────────────── */
@@ -70,7 +80,7 @@ h2 { margin: 0 0 14px; font-size: 1.1rem; color: var(--primair); font-weight: 70
   flex-wrap: wrap; gap: 12px; padding: 14px 24px;
   background: var(--primair); color: #fff;
 }
-.navbar-merk { font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; color: #fff; text-decoration: none; }
+.navbar-merk { font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; color: #fff; text-decoration: none; font-family: 'Finger Paint', system-ui; }
 .navbar-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .navbar-links a { color: #fff; text-decoration: none; font-weight: 500; }
 .navbar-links a:hover { text-decoration: underline; }
@@ -171,6 +181,51 @@ h2 { margin: 0 0 14px; font-size: 1.1rem; color: var(--primair); font-weight: 70
 .bevestig-kaart { background: var(--bg-kaart); border-radius: 10px; padding: 28px 32px; max-width: 400px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,.2); }
 .bevestig-kaart p { margin: 0 0 20px; }
 .bevestig-kaart .knoppenrij { justify-content: flex-end; }
+
+/* ── Alias-klassen (compatibiliteit) ────────────────────────── */
+/* pagina container */
+.pagina-container { width: 100%; }
+
+/* invoerveld = zoekveld alias */
+.invoerveld { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: var(--bg-kaart); color: var(--text); }
+.invoerveld:focus { outline: 2px solid var(--primair); border-color: var(--primair); }
+.invoer { padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: var(--bg-kaart); color: var(--text); }
+.invoer:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.invoer-label { display: block; font-weight: 600; font-size: 0.82rem; margin-bottom: 4px; color: var(--text-licht); letter-spacing: .05em; text-transform: uppercase; }
+
+/* knop = btn alias + extra klassen */
+.knop { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border: none; border-radius: 7px; font-size: 0.9rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: background .15s, transform .1s; font-family: inherit; }
+.knop:active { transform: scale(.97); }
+.knop:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.knop-primair { background: var(--accent); color: #fff; }
+.knop-primair:hover:not(:disabled) { background: var(--accent-donker); }
+.knop-blauw { background: var(--primair); color: #fff; }
+.knop-blauw:hover:not(:disabled) { background: var(--primair-donker); }
+.knop-secondair { background: var(--bg-kaart); color: var(--text); border: 1.5px solid var(--border); }
+.knop-secondair:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.knop-gevaar { background: var(--gevaar); color: #fff; }
+.knop-gevaar:hover:not(:disabled) { background: #a93226; }
+.knop-klein { padding: 5px 12px; font-size: 0.8rem; }
+
+/* tabel alias */
+.tabel { width: 100%; border-collapse: collapse; }
+.tabel th, .tabel td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; font-size: 0.93rem; }
+.tabel th { background: var(--bg); font-size: 0.8rem; font-weight: 700; color: var(--text-licht); letter-spacing: .04em; text-transform: uppercase; }
+.tabel tr:last-child td { border-bottom: none; }
+.tabel tr:hover td { background: var(--accent-licht); }
+
+/* tekst-klein */
+.tekst-klein { font-size: 0.82rem; color: var(--text-licht); }
+
+/* stat-tegel */
+.stat-tegel { background: var(--bg-kaart); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+
+/* melding-fout / ok zonder wrapper klasse */
+.melding-fout { padding: 10px 14px; border-radius: 8px; background: #fdecea; border: 1px solid #f5c2c0; color: var(--gevaar); margin-bottom: 16px; font-size: 0.9rem; }
+.melding-ok { padding: 10px 14px; border-radius: 8px; background: #edfaf4; border: 1px solid #a3e4c0; color: var(--groen); margin-bottom: 16px; font-size: 0.9rem; }
+
+/* kaart oranje hover accent */
+.kaart:hover { box-shadow: 0 4px 14px rgba(255,115,0,.15); border-color: var(--accent); }
 
 /* ── Responsief ─────────────────────────────────────────────── */
 @media (max-width: 600px) {

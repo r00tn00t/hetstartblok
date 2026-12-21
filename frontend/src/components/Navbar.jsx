@@ -29,7 +29,9 @@ function Navbar() {
           <div className="navbar-links">
             <Link to="/">Leerlingen</Link>
             {magBadindeling(user.rol) && <Link to="/badindeling">Badindeling</Link>}
+            {user.rol !== 'ouder' && <Link to="/aanwezigheid">Aanwezigheid</Link>}
             {magAanmaken(user.rol) && <Link to="/leerlingen/nieuw">Nieuwe leerling</Link>}
+            <Link to="/ideeen">Ideeënbus</Link>
             {magGebruikers(user.rol) && <Link to="/gebruikers">Gebruikersbeheer</Link>}
             {magGebruikers(user.rol) && <Link to="/auditlog">Auditlog</Link>}
           </div>

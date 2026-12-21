@@ -29,6 +29,9 @@ app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/import', require('./routes/importRoutes'));
 app.use('/api/badindeling', require('./routes/badindelingRoutes'));
 app.use('/api/auditlog', require('./routes/auditRoutes'));
+app.use('/api/aanwezigheid', require('./routes/aanwezigheidRoutes'));
+app.use('/api/leerling-aanwezigheid', require('./routes/leerlingAanwezigheidRoutes'));
+app.use('/api/ideeen', require('./routes/ideeRoutes'));
 
 app.use((req, res) => res.status(404).json({ message: 'Route niet gevonden' }));
 app.use((err, req, res, next) => {
