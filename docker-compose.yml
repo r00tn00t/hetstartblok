@@ -1,4 +1,11 @@
 services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    # Geen poort naar buiten — alleen intern bereikbaar voor backend
+
   backend:
     build: ./backend
     restart: unless-stopped
@@ -7,6 +14,8 @@ services:
       - "5001:5001"
     environment:
       NODE_ENV: production
+    depends_on:
+      - mongo
 
   frontend:
     build: ./frontend
@@ -15,3 +24,6 @@ services:
       - "80:80"
     depends_on:
       - backend
+
+volumes:
+  mongo-data:
