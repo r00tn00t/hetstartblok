@@ -8,7 +8,7 @@ const mongoose = require('mongoose');
 const User = require('./models/User');
 
 const NAAM = process.env.SEED_NAAM || 'Beheerder';
-const EMAIL = process.env.SEED_EMAIL || 'admin@hetstartblok.nl';
+const EMAIL = process.env.SEED_EMAIL || 'admin@hetstartblok.com';
 const WACHTWOORD = process.env.SEED_WACHTWOORD || 'Welkom12345!';
 
 async function run() {
