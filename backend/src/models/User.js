@@ -17,6 +17,11 @@ const userSchema = new mongoose.Schema(
     locatie: { type: String, enum: [...LOCATIES, ''], default: '' },
     toegewezenLeerlingen: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Student' }],
     kind: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', default: null },
+    status: {
+      type: String,
+      enum: ['actief', 'wacht_op_goedkeuring'],
+      default: 'actief',
+    },
     // Wachtwoord reset
     resetToken: { type: String, select: false },
     resetTokenVerloopt: { type: Date, select: false },

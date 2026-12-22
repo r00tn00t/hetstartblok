@@ -11,6 +11,17 @@ function GebruikersBeheer() {
   const [bewerkenId, setBewerkenId] = useState(null);
   const [bewerkForm, setBewerkForm] = useState({});
   const [bevestigVerwijderId, setBevestigVerwijderId] = useState(null);
+  const [bezigGoedkeuren, setBezigGoedkeuren] = useState(null);
+
+  const goedkeuren = async (id) => {
+    setBezigGoedkeuren(id);
+    try {
+      const { data } = await apiClient.patch(`/users/${id}/goedkeuren`);
+      setGebruikers(gs => gs.map(g => g._id === id ? data : g));
+      setMelding('Account goedgekeurd');
+    } catch (err) { setFout(err.response?.data?.message || 'Goedkeuren mislukt'); }
+    finally { setBezigGoedkeuren(null); }
+  };
 
   useEffect(() => {
     Promise.all([apiClient.get('/users'), apiClient.get('/students')])
@@ -64,6 +75,30 @@ function GebruikersBeheer() {
       {fout && <p className="melding melding-fout">{fout}</p>}
       {melding && <p className="melding melding-ok">{melding}</p>}
 
+      {gebruikers.some(g => g.status === 'wacht_op_goedkeuring') && (
+        <div style={{ background: 'var(--lichtoranje, #fff3e0)', border: '1px solid #ff9800', borderRadius: 8, padding: '16px 20px', marginBottom: 24 }}>
+          <h2 style={{ margin: '0 0 12px', fontSize: '1rem' }}>Wacht op goedkeuring</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {gebruikers.filter(g => g.status === 'wacht_op_goedkeuring').map(g => (
+              <div key={g._id} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <strong>{g.naam}</strong>
+                <span style={{ color: 'var(--text-licht)', fontSize: '0.88rem' }}>{g.email}</span>
+                {g.locatie && <span className="badge badge-grijs">{g.locatie}</span>}
+                <button
+                  type="button"
+                  className="btn btn-blauw btn-klein"
+                  disabled={bezigGoedkeuren === g._id}
+                  onClick={() => goedkeuren(g._id)}
+                >
+                  {bezigGoedkeuren === g._id ? 'Bezig...' : 'Goedkeuren'}
+                </button>
+                <button type="button" className="btn btn-gevaar btn-klein" onClick={() => setBevestigVerwijderId(g._id)}>Afwijzen</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="tabel-wrap">
         <table className="data-tabel">
           <thead>
@@ -106,7 +141,10 @@ function GebruikersBeheer() {
                   <>
                     <td><strong>{g.naam}</strong></td>
                     <td style={{ color: 'var(--text-licht)', fontSize: '0.88rem' }}>{g.email}</td>
-                    <td><span className={`badge badge-${g.rol === 'directie' ? 'blauw' : g.rol === 'coordinator' ? 'oranje' : 'grijs'}`}>{ROL_LABEL[g.rol] || g.rol}</span></td>
+                    <td>
+                      <span className={`badge badge-${g.rol === 'directie' ? 'blauw' : g.rol === 'coordinator' ? 'oranje' : 'grijs'}`}>{ROL_LABEL[g.rol] || g.rol}</span>
+                      {g.status === 'wacht_op_goedkeuring' && <span className="badge badge-oranje" style={{ marginLeft: 6 }}>wacht</span>}
+                    </td>
                     <td>{g.locatie || <span style={{ color: 'var(--text-licht)' }}>—</span>}</td>
                     <td>
                       <div className="knoppenrij">

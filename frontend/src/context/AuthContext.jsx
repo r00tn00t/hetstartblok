@@ -30,7 +30,20 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const registerVrijwilliger = async (naam, email, wachtwoord, locatie) => {
+    const { data } = await apiClient.post('/auth/register/vrijwilliger', { naam, email, wachtwoord, locatie });
+    return data;
+  };
+
+  const registerOuder = async (naam, email, wachtwoord, kind) => {
+    const { data } = await apiClient.post('/auth/register/ouder', { naam, email, wachtwoord, kind });
+    localStorage.setItem('token', data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = () => { localStorage.removeItem('token'); setToken(null); setUser(null); };
 
-  return <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, token, loading, login, register, registerVrijwilliger, registerOuder, logout }}>{children}</AuthContext.Provider>;
 }

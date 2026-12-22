@@ -47,4 +47,16 @@ const deleteUser = async (req, res, next) => {
   } catch (e) { next(e); }
 };
 
-module.exports = { getUsers, getUser, updateUser, deleteUser };
+// Vrijwilliger goedkeuren (directie/coordinator)
+const goedkeurenUser = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'Gebruiker niet gevonden' });
+    if (user.status !== 'wacht_op_goedkeuring') return res.status(400).json({ message: 'Gebruiker is al actief' });
+    user.status = 'actief';
+    await user.save({ validateBeforeSave: false });
+    res.json(user);
+  } catch (e) { next(e); }
+};
+
+module.exports = { getUsers, getUser, updateUser, deleteUser, goedkeurenUser };
